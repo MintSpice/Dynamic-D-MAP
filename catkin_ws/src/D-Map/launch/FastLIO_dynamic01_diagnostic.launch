@@ -1,0 +1,37 @@
+<launch>
+  <!-- Dynamic01 Avia input, isolated from D-Map for odometry diagnosis. -->
+  <arg name="lid_topic" default="/livox/avia/lidar"/>
+  <arg name="imu_topic" default="/livox/avia/imu"/>
+  <arg name="scan_line" default="6"/>
+  <arg name="extrinsic_T" default="[0.04165, 0.02326, -0.0284]"/>
+  <arg name="blind" default="0.5"/>
+  <arg name="point_filter_num" default="1"/>
+  <arg name="filter_size_surf" default="0.5"/>
+  <arg name="filter_size_map" default="0.5"/>
+  <arg name="max_iteration" default="3"/>
+  <arg name="time_offset_lidar_to_imu" default="0.0"/>
+  <arg name="acc_cov" default="0.1"/>
+  <arg name="gyr_cov" default="0.1"/>
+  <arg name="b_acc_cov" default="0.0001"/>
+  <arg name="b_gyr_cov" default="0.0001"/>
+
+  <rosparam command="load" file="$(find fast_lio)/config/avia.yaml"/>
+  <param name="common/lid_topic" type="string" value="$(arg lid_topic)"/>
+  <param name="common/imu_topic" type="string" value="$(arg imu_topic)"/>
+  <param name="preprocess/scan_line" type="int" value="$(arg scan_line)"/>
+  <rosparam param="mapping/extrinsic_T" subst_value="true">$(arg extrinsic_T)</rosparam>
+  <param name="common/time_offset_lidar_to_imu" type="double" value="$(arg time_offset_lidar_to_imu)"/>
+  <param name="preprocess/blind" type="double" value="$(arg blind)"/>
+  <param name="point_filter_num" type="int" value="$(arg point_filter_num)"/>
+  <param name="filter_size_surf" type="double" value="$(arg filter_size_surf)"/>
+  <param name="filter_size_map" type="double" value="$(arg filter_size_map)"/>
+  <param name="max_iteration" type="int" value="$(arg max_iteration)"/>
+  <param name="mapping/acc_cov" type="double" value="$(arg acc_cov)"/>
+  <param name="mapping/gyr_cov" type="double" value="$(arg gyr_cov)"/>
+  <param name="mapping/b_acc_cov" type="double" value="$(arg b_acc_cov)"/>
+  <param name="mapping/b_gyr_cov" type="double" value="$(arg b_gyr_cov)"/>
+  <param name="cube_side_length" type="double" value="1000"/>
+  <param name="pcd_save/pcd_save_en" type="bool" value="false"/>
+  <param name="runtime_pos_log_enable" type="bool" value="false"/>
+  <node pkg="fast_lio" type="fastlio_mapping" name="laserMapping" output="screen"/>
+</launch>

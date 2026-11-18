@@ -1,0 +1,12 @@
+path:        canonical.bag (generated locally; not included)
+version:     2.0
+duration:    4:44s (284s)
+start:       Dec 06 2024 13:19:34.25 (1733458774.25)
+end:         Dec 06 2024 13:24:18.45 (1733459058.45)
+size:        1.4 GB
+messages:    5686
+compression: none [1388/1388 chunks]
+types:       nav_msgs/Odometry       [cd5e73d190d741a2f92e81eda573aca7]
+             sensor_msgs/PointCloud2 [1158d486dd51d683ce2f1be655c3c181]
+topics:      /Odometry           2843 msgs    : nav_msgs/Odometry      
+             /cloud_registered   2843 msgs    : sensor_msgs/PointCloud2

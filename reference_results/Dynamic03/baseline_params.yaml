@@ -1,0 +1,44 @@
+FOV_depth: 20.0
+FOV_phi_range:
+- -29.5
+- 29.5
+FOV_shape: 0
+FOV_theta_range:
+- -180.0
+- 180.0
+depthmap_accuracy: 1.0
+environment:
+- -160
+- -160
+- -20
+- 160
+- 160
+- 40
+experiment_snapshot_en: true
+extrinsic_T:
+- 0.0
+- 0.0
+- 0.0
+extrinsic_q:
+- 0.0
+- 0.0
+- 0.0
+- 1.0
+fixed_frame: camera_init
+full_ratio: 0.9
+lidar_topic: /cloud_registered
+log_map: false
+map_res_init: 5.0
+map_res_min: 0.1
+odom_topic: /Odometry
+odom_topic_type: odometry
+point_frame: world
+print_en: false
+sensor_res_hor:
+- 0.2
+sensor_res_vert:
+- 0.2
+sliding_en: false
+sync_map_stamp_en: true
+vis_en: false
+

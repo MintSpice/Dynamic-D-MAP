@@ -1,0 +1,23 @@
+<launch>
+  <arg name="rviz" default="true"/>
+  <arg name="stale_remove" default="true"/>
+  <arg name="map_res" default="0.2"/>
+
+  <node pkg="rviz" type="rviz" name="rviz" launch-prefix="nice"
+        args="-d $(find dmap)/rviz_config/dmap_parking2.rviz" if="$(arg rviz)"/>
+
+  <node pkg="dmap" type="example" name="DMap" output="screen">
+    <remap from="/demap_gridmap" to="/dmap_gridmap"/>
+    <rosparam command="load" file="$(find dmap)/config/parking2.yaml"/>
+    <param name="map_res_min" type="double" value="$(arg map_res)"/>
+    <param name="map_res_init" type="double" value="5.0"/>
+    <param name="full_ratio" type="double" value="0.9"/>
+    <param name="depthmap_accuracy" type="double" value="1.0"/>
+    <param name="sliding_en" type="bool" value="false"/>
+    <param name="print_en" type="bool" value="false"/>
+    <param name="log_map" type="bool" value="false"/>
+    <param name="vis_en" type="bool" value="$(arg rviz)"/>
+    <param name="vis_interval" type="double" value="1.0"/>
+    <param name="stale_remove_en" type="bool" value="$(arg stale_remove)"/>
+  </node>
+</launch>

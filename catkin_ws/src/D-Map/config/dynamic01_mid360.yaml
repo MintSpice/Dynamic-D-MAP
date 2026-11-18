@@ -1,0 +1,17 @@
+# Dynamic01 Livox MID-360: 360-degree horizontal and 59-degree vertical field of view.
+FOV_shape: 0
+FOV_theta_range: [-180.0, 180.0]
+FOV_phi_range: [-29.5, 29.5]
+FOV_depth: 20.0
+sensor_res_hor: [0.2]
+sensor_res_vert: [0.2]
+environment: [-12, -35, -11, 59, 36, 13]
+
+point_frame: "world"
+lidar_topic: "/cloud_registered"
+odom_topic: "/Odometry"
+odom_topic_type: "odometry"
+fixed_frame: "camera_init"
+# FAST-LIO2 already transforms the registered cloud into the odometry world frame.
+extrinsic_T: [0.0, 0.0, 0.0]
+extrinsic_q: [0.0, 0.0, 0.0, 1.0]

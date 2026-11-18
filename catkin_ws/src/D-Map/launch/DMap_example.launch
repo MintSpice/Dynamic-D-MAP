@@ -1,0 +1,29 @@
+<launch>
+<!-- Launch file for D-Map -->
+
+	<arg name="rviz" default="true" />
+	<arg name="rviz_config" default="dmap.rviz" />
+
+
+	<node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz" args="-d $(find dmap)/rviz_config/$(arg rviz_config)" if="$(arg rviz)"/>
+
+	<node pkg="dmap" type="example" name="DMap" output="screen">
+		<remap from="/demap_gridmap" to="/dmap_gridmap"/>
+
+        <rosparam command="load" file="$(find dmap)/config/avia.yaml" />
+        <param name="map_res_min" type="double" value="0.1"/>                           <!-- Unit: meter -->
+        <param name="map_res_init" type="double" value="5.0"/>                          <!-- Unit: meter -->
+        <param name="full_ratio" type="double" value="0.9"/>                            <!-- Unit:   -   -->
+        <param name="depthmap_accuracy" type="double" value="1.0"/>
+        <param name="sliding_en" type="bool" value="false"/>
+        <param name="sliding_thres" type="double" value="20.0"/>
+        <param name="print_en" type="bool" value="false"/>
+        <param name="log_map" type="bool" value="false"/>
+        <param name="log_name" type="string" value="dmap_test"/>
+        <param name="vis_en" type="bool" value="$(arg rviz)"/>
+		<param name="vis_interval" type="double" value="1.0"/>
+
+	</node>
+
+
+</launch>

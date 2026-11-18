@@ -1,0 +1,22 @@
+acc_cov: 0.00013161555762387328
+b_acc_cov: 1.1153973201903431e-07
+b_gyr_cov: 2.7067351148688658e-09
+det_range: 450.0
+extrinsic_R:
+- 1
+- 0
+- 0
+- 0
+- 1
+- 0
+- 0
+- 0
+- 1
+extrinsic_T:
+- -0.011
+- -0.02329
+- 0.04412
+extrinsic_est_en: false
+fov_degree: 90
+gyr_cov: 1.7568284974593294e-06
+

@@ -1,0 +1,21 @@
+# M2DGR-plus parking2.bag: /rslidar_points (16-beam rotating LiDAR) + /odom.
+# The recorded cloud spans about -15 to +15 degrees vertically.
+FOV_shape: 0
+FOV_theta_range: [-180.0, 180.0]
+FOV_phi_range: [-15.5, 15.5]
+FOV_depth: 20.0
+sensor_res_hor: [0.2]
+sensor_res_vert: [2.0]
+environment: [-22.0, -24.0, -3.0, 26.0, 23.0, 8.0]
+
+point_frame: "body"
+lidar_topic: "/rslidar_points"
+odom_topic: "/odom"
+odom_topic_type: "odometry"
+fixed_frame: "odom_combined"
+
+# The bag has no TF edge for /rslidar. Identity keeps the cloud and sensor pose
+# internally consistent for an initial map, but is not a calibrated mount pose.
+# Replace these with base_footprint <- rslidar calibration for metric evaluation.
+extrinsic_T: [0.0, 0.0, 0.0]
+extrinsic_q: [0.0, 0.0, 0.0, 1.0]

@@ -1,0 +1,37 @@
+<launch>
+  <!-- Dynamic01: MID-360 + its IMU, original D-Map, RGB camera, and RViz. -->
+  <arg name="rviz" default="true"/>
+  <include file="$(find dmap)/launch/FastLIO_dynamic01_diagnostic.launch">
+    <arg name="lid_topic" value="/livox/mid360/lidar"/>
+    <arg name="imu_topic" value="/livox/mid360/imu"/>
+    <arg name="scan_line" value="4"/>
+    <arg name="extrinsic_T" value="[-0.011, -0.02329, 0.04412]"/>
+    <arg name="acc_cov" value="0.00013161555762387328"/>
+    <arg name="gyr_cov" value="1.7568284974593294e-06"/>
+    <arg name="b_acc_cov" value="1.1153973201903431e-07"/>
+    <arg name="b_gyr_cov" value="2.7067351148688658e-09"/>
+  </include>
+
+  <node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz"
+        args="-d $(find dmap)/rviz_config/dmap_dynamic01_camera.rviz" if="$(arg rviz)"/>
+
+  <node pkg="dmap" type="example" name="DMap" output="screen">
+    <remap from="/demap_gridmap" to="/dmap_gridmap"/>
+    <rosparam command="load" file="$(find dmap)/config/dynamic01_mid360.yaml"/>
+    <param name="map_res_min" type="double" value="0.1"/>
+    <param name="map_res_init" type="double" value="5.0"/>
+    <param name="full_ratio" type="double" value="0.9"/>
+    <param name="depthmap_accuracy" type="double" value="1.0"/>
+    <param name="sliding_en" type="bool" value="false"/>
+    <param name="sliding_thres" type="double" value="20.0"/>
+    <param name="print_en" type="bool" value="false"/>
+    <param name="log_map" type="bool" value="false"/>
+    <param name="log_name" type="string" value="dmap_dynamic01_mid360"/>
+    <param name="vis_en" type="bool" value="$(arg rviz)"/>
+    <param name="vis_interval" type="double" value="1.0"/>
+  </node>
+
+  <node pkg="dmap" type="dynamic03_camera_decode.py" name="dynamic01_camera_decode" output="screen">
+    <param name="output_topic" type="string" value="/dynamic01/camera/image_raw"/>
+  </node>
+</launch>

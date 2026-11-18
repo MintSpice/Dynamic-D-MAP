@@ -1,0 +1,8 @@
+<launch>
+  <!-- Dynamic03 map and synchronized RGB camera image from the same bag. -->
+  <include file="$(find dmap)/launch/DMap_dynamic03_avia.launch">
+    <arg name="rviz" value="true"/>
+    <arg name="rviz_config" value="dmap_dynamic03_camera.rviz"/>
+  </include>
+  <node pkg="dmap" type="dynamic03_camera_decode.py" name="dynamic03_camera_decode" output="screen"/>
+</launch>

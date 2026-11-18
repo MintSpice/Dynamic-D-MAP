@@ -1,0 +1,68 @@
+<launch>
+  <!-- One bag and one FAST-LIO2 feed two isolated D-Map processes. -->
+  <arg name="rviz_baseline" default="true"/>
+  <arg name="rviz_improved" default="true"/>
+  <arg name="sync_map_stamp_en" default="false"/>
+  <rosparam command="load" file="$(find fast_lio)/config/avia.yaml"/>
+  <param name="common/lid_topic" type="string" value="/livox/avia/lidar"/>
+  <param name="common/imu_topic" type="string" value="/livox/avia/imu"/>
+  <param name="preprocess/blind" type="double" value="0.5"/>
+  <param name="point_filter_num" type="int" value="2"/>
+  <param name="pcd_save/pcd_save_en" type="bool" value="false"/>
+  <param name="feature_extract_enable" type="bool" value="false"/>
+  <param name="max_iteration" type="int" value="3"/>
+  <param name="filter_size_surf" type="double" value="0.5"/>
+  <param name="filter_size_map" type="double" value="0.5"/>
+  <param name="cube_side_length" type="double" value="1000"/>
+  <param name="runtime_pos_log_enable" type="bool" value="false"/>
+  <node pkg="fast_lio" type="fastlio_mapping" name="laserMapping" output="screen"/>
+  <node pkg="dmap" type="dynamic03_camera_decode.py" name="dynamic03_camera_decode" output="screen"/>
+
+  <group ns="baseline">
+    <node pkg="dmap" type="example" name="DMap" output="screen">
+      <remap from="/demap_gridmap" to="/baseline/dmap_gridmap"/>
+      <remap from="/dmap_octree" to="/baseline/dmap_octree"/>
+      <remap from="/dmap_depthmap" to="/baseline/dmap_depthmap"/>
+      <remap from="/dmap_odom" to="/baseline/dmap_odom"/>
+      <remap from="/bbx" to="/baseline/bbx"/>
+      <rosparam command="load" file="$(find dmap)/config/dynamic03_avia.yaml"/>
+      <param name="map_res_min" type="double" value="0.2"/>
+      <param name="map_res_init" type="double" value="5.0"/>
+      <param name="full_ratio" type="double" value="0.9"/>
+      <param name="depthmap_accuracy" type="double" value="1.0"/>
+      <param name="sliding_en" type="bool" value="false"/>
+      <param name="print_en" type="bool" value="false"/>
+      <param name="log_map" type="bool" value="false"/>
+      <param name="vis_en" type="bool" value="true"/>
+      <param name="vis_interval" type="double" value="1.0"/>
+      <param name="sync_map_stamp_en" type="bool" value="$(arg sync_map_stamp_en)"/>
+    </node>
+  </group>
+
+  <group ns="improved">
+    <node pkg="dmap" type="dmap_improved_exec.sh" name="DMap" output="screen">
+      <remap from="/demap_gridmap" to="/improved/dmap_gridmap"/>
+      <remap from="/dmap_octree" to="/improved/dmap_octree"/>
+      <remap from="/dmap_depthmap" to="/improved/dmap_depthmap"/>
+      <remap from="/dmap_odom" to="/improved/dmap_odom"/>
+      <remap from="/bbx" to="/improved/bbx"/>
+      <rosparam command="load" file="$(find dmap)/config/dynamic03_avia.yaml"/>
+      <param name="map_res_min" type="double" value="0.2"/>
+      <param name="map_res_init" type="double" value="5.0"/>
+      <param name="full_ratio" type="double" value="0.9"/>
+      <param name="depthmap_accuracy" type="double" value="1.0"/>
+      <param name="sliding_en" type="bool" value="false"/>
+      <param name="print_en" type="bool" value="false"/>
+      <param name="log_map" type="bool" value="false"/>
+      <param name="vis_en" type="bool" value="true"/>
+      <param name="vis_interval" type="double" value="1.0"/>
+      <param name="sync_map_stamp_en" type="bool" value="$(arg sync_map_stamp_en)"/>
+      <param name="stale_remove_en" type="bool" value="true"/>
+    </node>
+  </group>
+
+  <node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz_baseline"
+        args="-d $(find dmap)/rviz_config/dmap_dynamic03_compare_baseline.rviz" if="$(arg rviz_baseline)"/>
+  <node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz_improved"
+        args="-d $(find dmap)/rviz_config/dmap_dynamic03_compare_improved.rviz" if="$(arg rviz_improved)"/>
+</launch>

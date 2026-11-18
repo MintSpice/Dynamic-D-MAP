@@ -1,0 +1,35 @@
+[
+  {
+    "bag": "Dynamic01",
+    "margin_m": 0.05,
+    "baseline_voxels": 123775,
+    "improved_voxels": 94359,
+    "baseline_minus_improved_voxels": 29416,
+    "improved_minus_baseline_voxels": 0,
+    "net_voxel_difference": 29416,
+    "final_scan_stamp_ns": 1732437404541439772,
+    "frame_id": "camera_init"
+  },
+  {
+    "bag": "Dynamic01",
+    "margin_m": 0.1,
+    "baseline_voxels": 123775,
+    "improved_voxels": 95735,
+    "baseline_minus_improved_voxels": 28040,
+    "improved_minus_baseline_voxels": 0,
+    "net_voxel_difference": 28040,
+    "final_scan_stamp_ns": 1732437404541439772,
+    "frame_id": "camera_init"
+  },
+  {
+    "bag": "Dynamic01",
+    "margin_m": 0.2,
+    "baseline_voxels": 123775,
+    "improved_voxels": 97855,
+    "baseline_minus_improved_voxels": 25920,
+    "improved_minus_baseline_voxels": 0,
+    "net_voxel_difference": 25920,
+    "final_scan_stamp_ns": 1732437404541439772,
+    "frame_id": "camera_init"
+  }
+]

@@ -1,0 +1,15 @@
+<launch>
+  <!-- Pair both D-Map snapshots by their source LiDAR stamp and show baseline-only voxels. -->
+  <include file="$(find dmap)/launch/DMap_dynamic03_compare.launch">
+    <arg name="rviz_baseline" value="false"/>
+    <arg name="rviz_improved" value="false"/>
+    <arg name="sync_map_stamp_en" value="true"/>
+  </include>
+
+  <node pkg="dmap" type="dynamic03_gridmap_difference.py" name="dynamic03_gridmap_difference" output="screen">
+    <param name="resolution" type="double" value="0.2"/>
+    <rosparam param="environment_min">[-160, -160, -20]</rosparam>
+  </node>
+  <node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz_difference"
+        args="-d $(find dmap)/rviz_config/dmap_dynamic03_difference.rviz"/>
+</launch>

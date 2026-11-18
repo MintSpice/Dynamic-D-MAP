@@ -1,0 +1,4 @@
+bag,margin_m,baseline_voxels,improved_voxels,baseline_minus_improved_voxels,improved_minus_baseline_voxels,net_voxel_difference,final_scan_stamp_ns,frame_id
+Dynamic01,0.05,123775,94359,29416,0,29416,1732437404541439772,camera_init
+Dynamic01,0.1,123775,95735,28040,0,28040,1732437404541439772,camera_init
+Dynamic01,0.2,123775,97855,25920,0,25920,1732437404541439772,camera_init
