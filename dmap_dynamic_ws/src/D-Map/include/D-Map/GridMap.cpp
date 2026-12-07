@@ -1,6 +1,7 @@
 #include "GridMap.h"
 #include <tools/tools_kd_hash.hpp>
 #include <cmath>
+#include <limits>
 #include <unordered_set>
 
 namespace DMap {
@@ -98,9 +99,13 @@ namespace DMap {
 	template <typename PointType>
 	typename gridmap<PointType>::FreeEvidenceStats gridmap<PointType>::ApplyFreeEvidence(
 		const PointVector &current_points, const OdomType &odom, double scan_time,
-		float check_range, int miss_threshold, double reset_seconds, const MissEvaluator &is_miss) {
+		float check_range, double score_threshold, double reset_seconds, const MissEvaluator &is_miss) {
 		FreeEvidenceStats stats;
-		if (!MapParams_SET || !std::isfinite(scan_time) || miss_threshold < 1 || check_range <= 0) {
+		// Previous count-based threshold guard: miss_threshold < 1.
+		if (!MapParams_SET || !std::isfinite(scan_time) ||
+			!std::isfinite(score_threshold) || score_threshold <= 0.0 ||
+			!std::isfinite(check_range) || check_range <= 0.0f ||
+			!std::isfinite(reset_seconds) || reset_seconds < 0.0) {
 			stats.pending = miss_states.total_size();
 			return stats;
 		}
@@ -150,7 +155,9 @@ namespace DMap {
 			}
 			stats.candidates++;
 			BoxPointType box = AcquireBox(it->second);
-			if (!is_miss(center, box)) {
+			// Previous count-based implementation: if (!is_miss(center, box)) ...
+			const double weight = is_miss(center, box);
+			if (!std::isfinite(weight) || weight <= 0.0 || weight > 1.0) {
 				++it;
 				continue;
 			}
@@ -160,9 +167,15 @@ namespace DMap {
 				miss_states.insert(center.x, center.y, center.z, MissState{});
 				state = miss_states.get_data(center.x, center.y, center.z);
 			}
-			state->count++;
+			// Previous count-based implementation:
+			// state->count++;
+			// if (state->count >= miss_threshold) { ... remove occupied voxel ... }
+			state->score += weight;
 			state->last_valid_time = scan_time;
-			if (state->count >= miss_threshold) {
+			// Allow only double-roundoff at the boundary (e.g. ten weights of 0.1).
+			const double roundoff = 8.0 * std::numeric_limits<double>::epsilon() *
+				std::max(state->score, score_threshold);
+			if (state->score >= score_threshold || score_threshold - state->score <= roundoff) {
 				miss_states.erase_data(center.x, center.y, center.z);
 				it = map.m_map_3d_hash_map.erase(it);
 				stats.removed++;
@@ -175,12 +188,14 @@ namespace DMap {
 	}
 
 	template <typename PointType>
-	int gridmap<PointType>::GetMissCount(PointType point) {
+	// Previous count-based API: int gridmap<PointType>::GetMissCount(PointType point).
+	double gridmap<PointType>::GetMissScore(PointType point) {
 		if (!InsideBox(point))
 			return 0;
 		PointType center = AcquireCenter(point);
 		MissState *state = miss_states.get_data(center.x, center.y, center.z);
-		return state ? state->count : 0;
+		// Previous count-based implementation: return state ? state->count : 0;
+		return state ? state->score : 0.0;
 	}
 
 	template <typename PointType>

@@ -47,3 +47,34 @@ Final voxel counts from the reference run:
 The baseline-only map is the final set difference `B \ I_m`, not a cumulative deletion count. It shows stale-voxel candidates; it does not establish which voxels belong to real dynamic objects. Different hardware or scheduling can affect FAST-LIO2 output, so compare the canonical stream and final scan stamps when checking a laptop run.
 
 See [experiment details](experiments/final_maps/README.md) and [source provenance](PROVENANCE.md).
+
+## Ray-length weighted stale removal (2026-11-26)
+
+The Dynamic D-Map source now accumulates a free-evidence **score** instead of an
+integer miss count. After the existing actual-ray intersection and background
+depth/margin checks pass, each voxel receives at most one weight per scan:
+`weight = actual ray length inside the voxel / maximum chord length in that direction`.
+For a cube with side `s` and a unit ray direction `d` in world coordinates,
+`maximum chord length = s / max(abs(d.x), abs(d.y), abs(d.z))`.
+The original hit reset, range gate, and inactivity timeout remain in effect.
+
+Use the positive real-valued ROS parameter `stale_score_threshold` (default `3.0`).
+The legacy `stale_miss_threshold` key is accepted with a warning and interpreted
+as a score threshold; it does not select the old count algorithm. The new key
+takes precedence. A malformed explicit threshold disables stale removal.
+The diagnostic API is now `GetMissScore()`. Previous count expressions are kept
+as comments next to the changed implementation.
+
+The change was built separately under
+`runs/ray_length_weight_change_20261126_001/{build,devel}`. That directory also
+contains pre-change source copies and validation logs. The existing
+`catkin_ws/devel`, `dmap_dynamic_ws/devel`, and occupied-only snapshot binaries
+were preserved for earlier experiments. Rebuilding the normal Dynamic workspace
+will replace its old count binaries with the new weighted implementation.
+
+The historical benchmark runners and evaluators still expect integer counts and
+pin the old library location. They have not been migrated to score experiments.
+Do not combine a weighted executable with the old library, or use the old
+occupied-only executable with the new library: the configuration and score APIs
+changed. A weighted occupied-only executable must be compiled against the new
+headers and linked to its matching library before new benchmark runs.

@@ -46,7 +46,7 @@ namespace DMap {
 		/* Enable Map Sliding function */
 		Set_Sliding(demap_cfg.SLIDING_EN, demap_cfg.SLIDING_THRES);
 		Set_StaleRemoval(demap_cfg.STALE_REMOVE_EN, demap_cfg.STALE_CHECK_RANGE,
-							 demap_cfg.STALE_DEPTH_MARGIN, demap_cfg.STALE_MISS_THRESHOLD,
+							 demap_cfg.STALE_DEPTH_MARGIN, demap_cfg.STALE_SCORE_THRESHOLD,
 							 demap_cfg.STALE_RESET_SECONDS);
 
 		/* Init Map */
@@ -214,15 +214,21 @@ namespace DMap {
 	}
 
 	void dmap::Set_StaleRemoval(bool en, double check_range, double depth_margin,
-								 int miss_threshold, double reset_seconds) {
-		STALE_REMOVE_EN = en && check_range > 0.0 && depth_margin >= 0.0 &&
-						  miss_threshold >= 1 && reset_seconds >= 0.0;
+								 double score_threshold, double reset_seconds) {
+		// Previous count-based parameter: int miss_threshold, requiring >= 1.
+		STALE_REMOVE_EN = en && std::isfinite(check_range) && check_range > 0.0 &&
+						  std::isfinite(depth_margin) && depth_margin >= 0.0 &&
+						  std::isfinite(score_threshold) && score_threshold > 0.0 &&
+						  std::isfinite(reset_seconds) && reset_seconds >= 0.0;
 		if (en && !STALE_REMOVE_EN)
 			printf("[StaleVoxel] Invalid parameters; removal disabled.\n");
 		stale_check_range = check_range;
 		stale_depth_margin = depth_margin;
-		stale_miss_threshold = miss_threshold;
+		// Previous count-based implementation: stale_miss_threshold = miss_threshold;
+		stale_score_threshold = score_threshold;
 		stale_reset_seconds = reset_seconds;
+		if (STALE_REMOVE_EN)
+			printf("[StaleVoxel] evidence=ray_length_weight score_threshold=%.6g\n", stale_score_threshold);
 	}
 
 	void dmap::Set_Sensor_Params(uint8_t shape, std::vector<double> &fov_theta_range, std::vector<double> &fov_phi_range,
@@ -580,49 +586,86 @@ namespace DMap {
 
 		if (STALE_REMOVE_EN) {
 			TimePoint stale_start = high_resolution_clock::now();
-			const auto is_miss = [this, &odom](const PointType &center, const BoxPointType &box) {
+			// Previous count-based callback returned bool: one valid ray meant +1 miss.
+			const auto is_miss = [this, &odom](const PointType &center, const BoxPointType &box) -> double {
 				Vector3f world_center(center.x, center.y, center.z);
 				Vector3f sensor_center = odom.R.transpose() * (world_center - odom.pos);
 				if (!sensor_center.allFinite() || sensor_center.squaredNorm() <= 0.0f)
-					return false;
+					return 0.0;
 				polar3D polar;
 				euc2polar(sensor_center, &polar);
 				if (polar.theta < 0 || polar.theta >= polar_width ||
 					polar.phi < 0 || polar.phi >= polar_height)
-					return false;
+					return 0.0;
 				const float measured_depth = cur_depthmap.DepthMap(polar.phi, polar.theta);
 				if (!std::isfinite(measured_depth) || measured_depth <= 0.0f)
-					return false;
+					return 0.0;
 
 				// The depth pixel stores the direction of its nearest actual return.
 				// A coarse 16-channel pixel alone is not proof that a ray crossed the voxel.
 				const float phi = cur_depthmap.Polars[0](polar.phi, polar.theta);
 				const float theta = cur_depthmap.Polars[1](polar.phi, polar.theta);
 				if (!std::isfinite(phi) || !std::isfinite(theta))
-					return false;
+					return 0.0;
 				Vector3f ray_sensor(cos(phi) * cos(theta), cos(phi) * sin(theta), sin(phi));
-				Vector3f ray_world = odom.R * ray_sensor;
-				float entry = 0.0f;
-				float exit = std::numeric_limits<float>::infinity();
+				Vector3d ray_world = (odom.R * ray_sensor).cast<double>();
+				if (!ray_world.allFinite() || ray_world.squaredNorm() <= 0.0)
+					return 0.0;
+				ray_world.normalize();
+				// Use world axes: the occupied voxel's AABB is aligned to this frame.
+				// Double precision reduces cancellation when subtracting entry and exit.
+				double entry = 0.0;
+				double exit = std::numeric_limits<double>::infinity();
+				double max_length = std::numeric_limits<double>::infinity();
+				unsigned entry_axes = 0;
+				unsigned exit_axes = 0;
 				for (int axis = 0; axis < 3; axis++) {
-					if (std::abs(ray_world[axis]) < 1e-7f) {
+					const double side = double(box.vertex_max[axis]) - double(box.vertex_min[axis]);
+					if (!std::isfinite(side) || side <= 0.0)
+						return 0.0;
+					if (std::abs(ray_world[axis]) < 1e-7) {
 						if (odom.pos[axis] < box.vertex_min[axis] || odom.pos[axis] > box.vertex_max[axis])
-							return false;
+							return 0.0;
 						continue;
 					}
-					float near_t = (box.vertex_min[axis] - odom.pos[axis]) / ray_world[axis];
-					float far_t = (box.vertex_max[axis] - odom.pos[axis]) / ray_world[axis];
+					max_length = std::min(max_length, side / std::abs(ray_world[axis]));
+					double near_t = (double(box.vertex_min[axis]) - double(odom.pos[axis])) / ray_world[axis];
+					double far_t = (double(box.vertex_max[axis]) - double(odom.pos[axis])) / ray_world[axis];
 					if (near_t > far_t)
 						std::swap(near_t, far_t);
-					entry = std::max(entry, near_t);
-					exit = std::min(exit, far_t);
+					if (near_t > entry) {
+						entry = near_t;
+						entry_axes = 1u << axis;
+					} else if (near_t == entry) {
+						entry_axes |= 1u << axis;
+					}
+					if (far_t < exit) {
+						exit = far_t;
+						exit_axes = 1u << axis;
+					} else if (far_t == exit) {
+						exit_axes |= 1u << axis;
+					}
 					if (exit <= entry)
-						return false;
+						return 0.0;
 				}
-				return std::isfinite(exit) && measured_depth > exit + stale_depth_margin;
+				// Previous count-based result:
+				// return std::isfinite(exit) && measured_depth > exit + stale_depth_margin;
+				// Keep the same background-return/margin gate before assigning any weight.
+				if (!std::isfinite(exit) || !std::isfinite(max_length) || max_length <= 0.0 ||
+					measured_depth <= exit + stale_depth_margin)
+					return 0.0;
+				// For a cube of side s: L_max = s / max(|d_x|, |d_y|, |d_z|).
+				// Entry and exit on opposite faces of the same slab mean a full
+				// directional chord. Return exactly 1 instead of subtracting large
+				// ranges and accidentally requiring an extra scan through roundoff.
+				// Keep all tied limiting axes, including a full diagonal chord.
+				if ((entry_axes & exit_axes) != 0)
+					return 1.0;
+				// Clamp rounding at 1; an unobserved or occluded ray never reaches here.
+				return std::min(1.0, std::max(0.0, (exit - entry) / max_length));
 			};
 			last_stale_stats = occupied_map.ApplyFreeEvidence(pointclouds.points, odom, scan_time,
-															 stale_check_range, stale_miss_threshold,
+															 stale_check_range, stale_score_threshold,
 															 stale_reset_seconds, is_miss);
 			last_stale_ms = double(duration_cast<nanoseconds>(high_resolution_clock::now() - stale_start).count()) * 1e-6;
 			printf("[StaleVoxel] candidates=%zu hits=%zu misses=%zu pending=%zu expired=%zu removed=%zu update=%.3fms\n",
@@ -723,14 +766,16 @@ namespace DMap {
 		return occupied_map.CheckOccupied(p);
 	}
 
-	int dmap::GetMissCount(Vector3d pos) {
+	// Previous count-based API: int dmap::GetMissCount(Vector3d pos).
+	double dmap::GetMissScore(Vector3d pos) {
 		if (!insideEnvBox(pos))
 			return 0;
 		PointType p;
 		p.x = pos.x();
 		p.y = pos.y();
 		p.z = pos.z();
-		return occupied_map.GetMissCount(p);
+		// Previous count-based implementation: return occupied_map.GetMissCount(p);
+		return occupied_map.GetMissScore(p);
 	}
 
 	bool dmap::CheckUnknown(Vector3d pos) {

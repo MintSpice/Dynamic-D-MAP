@@ -1,0 +1,18 @@
+--- /home/msd2/Dynamic-D-MAP/dmap_dynamic_ws/src/D-Map/src/DMap_example.cpp
++++ /home/msd2/Dynamic-D-MAP/experiments/occupied_snapshot/DMap_example.cpp
+@@ -208,7 +208,14 @@
+ }
+ 
+ void ExperimentSnapshotCallback(const std_msgs::EmptyConstPtr &) {
+-	Visualization();
++	const ros::Time output_stamp = SYNC_MAP_STAMP_EN ? last_updated : ros::Time::now();
++	PointClouds occupied_vis;
++	dmap_->occupied_pointcloud_visualize(occupied_vis.points);
++	sensor_msgs::PointCloud2 output_occupied;
++	pcl::toROSMsg(occupied_vis, output_occupied);
++	output_occupied.header.stamp = output_stamp;
++	output_occupied.header.frame_id = fixed_frame.c_str();
++	dmap_gridmap_pub.publish(output_occupied);
+ }
+ 
+ void MaybeVisualize() {

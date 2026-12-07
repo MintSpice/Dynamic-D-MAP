@@ -1,4 +1,5 @@
 #include <D-Map/config.h>
+#include <limits>
 
 namespace DMap {
 
@@ -26,7 +27,22 @@ namespace DMap {
 		LoadParam<bool>(name_space + "/stale_remove_en", STALE_REMOVE_EN, false);
 		LoadParam<double>(name_space + "/stale_check_range", STALE_CHECK_RANGE, 10.0);
 		LoadParam<double>(name_space + "/stale_depth_margin", STALE_DEPTH_MARGIN, 0.2);
-		LoadParam<int>(name_space + "/stale_miss_threshold", STALE_MISS_THRESHOLD, 3);
+		// Previous count-based implementation:
+		// LoadParam<int>(name_space + "/stale_miss_threshold", STALE_MISS_THRESHOLD, 3);
+		if (nh_.hasParam(name_space + "/stale_score_threshold")) {
+			// A malformed explicit value must disable removal rather than silently
+			// selecting a different threshold or falling back to the legacy key.
+			LoadParam<double>(name_space + "/stale_score_threshold", STALE_SCORE_THRESHOLD,
+						 std::numeric_limits<double>::quiet_NaN());
+		} else if (nh_.hasParam(name_space + "/stale_miss_threshold")) {
+			// Preserve old YAML compatibility, but make the changed meaning explicit.
+			LoadParam<double>(name_space + "/stale_miss_threshold", STALE_SCORE_THRESHOLD,
+						 std::numeric_limits<double>::quiet_NaN());
+			ROS_WARN("stale_miss_threshold is a legacy name: this build uses ray-length "
+					 "weighted scores, not integer miss counts. Use stale_score_threshold.");
+		} else {
+			LoadParam<double>(name_space + "/stale_score_threshold", STALE_SCORE_THRESHOLD, 3.0);
+		}
 		LoadParam<double>(name_space + "/stale_reset_seconds", STALE_RESET_SECONDS, 5.0);
 
 		for (int axis = 0; axis < 3; axis++) {

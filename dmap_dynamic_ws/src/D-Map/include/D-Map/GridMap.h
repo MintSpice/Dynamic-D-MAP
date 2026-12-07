@@ -17,7 +17,8 @@ namespace DMap {
 		bool MapParams_SET = false;
 		Hash_map_3d<float, PointType> map;
 		struct MissState {
-			int count = 0;
+			// Previous count-based implementation: int count = 0;
+			double score = 0.0;
 			double last_valid_time = 0.0;
 		};
 		Hash_map_3d<float, MissState> miss_states;
@@ -43,7 +44,10 @@ namespace DMap {
 			size_t removed = 0;
 			size_t pending = 0;
 		};
-		using MissEvaluator = std::function<bool(const PointType &, const BoxPointType &)>;
+		// Previous count-based implementation:
+		// using MissEvaluator = std::function<bool(const PointType &, const BoxPointType &)>;
+		// Return 0 for no free evidence, or a ray-length weight in (0, 1].
+		using MissEvaluator = std::function<double(const PointType &, const BoxPointType &)>;
 
 		gridmap();
 		gridmap(float res, BoxPointType box);
@@ -53,9 +57,10 @@ namespace DMap {
 		void AddPoints(PointVector &points);
 		void AddPoints(OdomType odom, PointVector &points);
 		FreeEvidenceStats ApplyFreeEvidence(const PointVector &current_points, const OdomType &odom,
-											  double scan_time, float check_range, int miss_threshold,
+											  double scan_time, float check_range, double score_threshold,
 											  double reset_seconds, const MissEvaluator &is_miss);
-		int GetMissCount(PointType point);
+		// Previous count-based API: int GetMissCount(PointType point);
+		double GetMissScore(PointType point);
 		void RetrievePoints(PointVector &points);
 		void RetrievePointCenters(PointVector &points);
 		void SlideMap(BoxPointType new_bbx);

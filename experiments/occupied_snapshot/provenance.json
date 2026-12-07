@@ -1,0 +1,30 @@
+{
+  "status": "built_not_launched",
+  "utc": "2026-11-21T12:54:21.551621+00:00",
+  "change": "Only ExperimentSnapshotCallback changed: publish native occupied centers directly, preserving stamp/frame/topic; mapping and unknown octree updates unchanged",
+  "original_files_sha256": {
+    "/home/msd2/Dynamic-D-MAP/dmap_dynamic_ws/src/D-Map/src/DMap_example.cpp": "4fd9d8ba777495227bdd575bc24eaa73f750f6b55a6ef17f9d08973b589ea3e4",
+    "/home/msd2/Dynamic-D-MAP/dmap_dynamic_ws/devel/lib/dmap/example": "e87e9b8d12bc7e5cd5dff5a841b942048eabc7527275c120a84c4d06826e44bd",
+    "/home/msd2/Dynamic-D-MAP/dmap_dynamic_ws/devel/lib/libdmap_lib.so": "3a8655216806c428d3b92a0b191d872ceadfe94c668d9cbe9188cae66b2f20fe"
+  },
+  "original_files_unchanged_after_build": true,
+  "source": "/home/msd2/Dynamic-D-MAP/experiments/occupied_snapshot/DMap_example.cpp",
+  "source_sha256": "441a6d9a9ab74a8f40634166c73ca8100a2ecdf361722080a6043323a05cd4cc",
+  "patch": "/home/msd2/Dynamic-D-MAP/experiments/occupied_snapshot/snapshot_only.patch",
+  "patch_sha256": "bc4b333b9ca4a66b6956c1fe441280285cf2f2bacba32b09128804c89f3e3646",
+  "executable": "/home/msd2/Dynamic-D-MAP/experiments/occupied_snapshot/example",
+  "executable_sha256": "446d2be69b60581c220cad8bdd4ecdeec17771d3c47b6d049f80ccb247d018a8",
+  "core_library": "/home/msd2/Dynamic-D-MAP/dmap_dynamic_ws/devel/lib/libdmap_lib.so",
+  "core_library_sha256": "3a8655216806c428d3b92a0b191d872ceadfe94c668d9cbe9188cae66b2f20fe",
+  "original_flags": "/home/msd2/Dynamic-D-MAP/dmap_dynamic_ws/build/D-Map/CMakeFiles/example.dir/flags.make",
+  "original_flags_sha256": "28535ba60cf4a1c5dc320704bc3c4f899e9e3d6ac59a8657916348df7cfca30a",
+  "original_link_command": "/home/msd2/Dynamic-D-MAP/dmap_dynamic_ws/build/D-Map/CMakeFiles/example.dir/link.txt",
+  "original_link_command_sha256": "ca947a24ec129da7a4b5a126ef5411338646d74c380833f3e050be88bec08f4d",
+  "commands": "/home/msd2/Dynamic-D-MAP/experiments/occupied_snapshot/build_commands.json",
+  "commands_sha256": "910fdc545d5172601f69a46119ac655fc17310c9bc6ad70f4c5ed45df55c5916",
+  "build_script_sha256": "df2c7c186603959e30fe30789c6e01ca89ae634abbf614db3af41d38e4605173",
+  "compiler_version": "c++ (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0",
+  "linked_libraries_sha256": "2809dd4b28b4cdfc391301a21bf7f8a1098fa645794a73e7d590a5f08e36a811",
+  "oom_kill_before": 2,
+  "oom_kill_after": 2
+}

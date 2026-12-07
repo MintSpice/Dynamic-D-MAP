@@ -1,0 +1,38 @@
+<launch>
+  <!-- Preview the improved D-Map against the saved FAST-LIO2 stream and RGB camera. -->
+  <arg name="rviz" default="true"/>
+  <arg name="stale_depth_margin" default="0.20"/>
+
+  <param name="/use_sim_time" type="bool" value="true"/>
+
+  <node pkg="dmap" type="dynamic03_camera_decode.py" name="dynamic01_camera_decode" output="screen">
+    <param name="input_topic" type="string" value="/camera/color/image_raw/compressed"/>
+    <param name="output_topic" type="string" value="/dynamic01/camera/image_raw"/>
+  </node>
+
+  <node pkg="dmap" type="dmap_improved_exec.sh" name="DMap" output="screen">
+    <remap from="/demap_gridmap" to="/improved/dmap_gridmap"/>
+    <remap from="/dmap_octree" to="/improved/dmap_octree"/>
+    <remap from="/dmap_depthmap" to="/improved/dmap_depthmap"/>
+    <remap from="/dmap_odom" to="/improved/dmap_odom"/>
+    <remap from="/bbx" to="/improved/bbx"/>
+    <rosparam command="load" file="$(find dmap)/config/dynamic01_mid360.yaml"/>
+    <param name="map_res_min" type="double" value="0.1"/>
+    <param name="map_res_init" type="double" value="5.0"/>
+    <param name="full_ratio" type="double" value="0.9"/>
+    <param name="depthmap_accuracy" type="double" value="1.0"/>
+    <param name="sliding_en" type="bool" value="false"/>
+    <param name="print_en" type="bool" value="false"/>
+    <param name="log_map" type="bool" value="false"/>
+    <param name="vis_en" type="bool" value="true"/>
+    <param name="vis_interval" type="double" value="1.0"/>
+    <param name="sync_map_stamp_en" type="bool" value="true"/>
+    <param name="stale_remove_en" type="bool" value="true"/>
+    <param name="stale_check_range" type="double" value="10.0"/>
+    <param name="stale_depth_margin" type="double" value="$(arg stale_depth_margin)"/>
+    <param name="stale_miss_threshold" type="int" value="3"/>
+    <param name="stale_reset_seconds" type="double" value="5.0"/>
+  </node>
+
+  <node pkg="rviz" type="rviz" name="rviz" args="-d $(find dmap)/rviz_config/dmap_dynamic01_improved_camera_preview.rviz" if="$(arg rviz)"/>
+</launch>

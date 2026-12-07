@@ -1,0 +1,208 @@
+# AV2 saved map: stale range 20 m, miss count 2.
+# XY focus is the occupied-map bounds midpoint (105.65, 4.70 m).
+# Z focus follows the supplied vehicle trajectory near road height.
+# All six topics contain world-frame points. No robot TF or mapping node needed.
+Panels:
+- Class: rviz/Displays
+  Name: Displays
+  Help Height: 0
+  Property Tree Widget:
+    Expanded:
+    - /Global Options1
+    Splitter Ratio: 0.52
+  Tree Height: 760
+- Class: rviz/Views
+  Name: Views
+  Expanded:
+  - /Current View1
+  Splitter Ratio: 0.5
+  SyncSource: ''
+Preferences:
+  PromptSaveOnExit: false
+Toolbars:
+  toolButtonStyle: 2
+Visualization Manager:
+  Class: ''
+  Displays:
+  - Class: rviz/PointCloud2
+    Name: 01 Static retained - GREEN
+    Enabled: true
+    Value: true
+    Topic: /voxel_eval/static_retained
+    Alpha: 1
+    Color: 70; 180; 110
+    Color Transformer: FlatColor
+    Position Transformer: XYZ
+    Style: Points
+    Size (Pixels): 2
+    Size (m): 0.1
+    Queue Size: 1
+    Decay Time: 0
+    Selectable: false
+    Use Fixed Frame: true
+    Unreliable: false
+  - Class: rviz/PointCloud2
+    Name: 02 Dynamic remaining - RED
+    Enabled: true
+    Value: true
+    Topic: /voxel_eval/dynamic_remaining
+    Alpha: 1
+    Color: 255; 60; 60
+    Color Transformer: FlatColor
+    Position Transformer: XYZ
+    Style: Points
+    Size (Pixels): 2
+    Size (m): 0.1
+    Queue Size: 1
+    Decay Time: 0
+    Selectable: false
+    Use Fixed Frame: true
+    Unreliable: false
+  - Class: rviz/PointCloud2
+    Name: 03 Static missing - YELLOW
+    Enabled: true
+    Value: true
+    Topic: /voxel_eval/static_missing
+    Alpha: 1
+    Color: 255; 210; 50
+    Color Transformer: FlatColor
+    Position Transformer: XYZ
+    Style: Points
+    Size (Pixels): 2
+    Size (m): 0.1
+    Queue Size: 1
+    Decay Time: 0
+    Selectable: false
+    Use Fixed Frame: true
+    Unreliable: false
+  - Class: rviz/PointCloud2
+    Name: 04 Dynamic absent - BLUE
+    Enabled: true
+    Value: true
+    Topic: /voxel_eval/dynamic_absent
+    Alpha: 1
+    Color: 70; 145; 255
+    Color Transformer: FlatColor
+    Position Transformer: XYZ
+    Style: Points
+    Size (Pixels): 2
+    Size (m): 0.1
+    Queue Size: 1
+    Decay Time: 0
+    Selectable: false
+    Use Fixed Frame: true
+    Unreliable: false
+  - Class: rviz/PointCloud2
+    Name: 05 Mixed GT labels - PURPLE
+    Enabled: true
+    Value: true
+    Topic: /voxel_eval/mixed
+    Alpha: 1
+    Color: 200; 100; 255
+    Color Transformer: FlatColor
+    Position Transformer: XYZ
+    Style: Points
+    Size (Pixels): 2
+    Size (m): 0.1
+    Queue Size: 1
+    Decay Time: 0
+    Selectable: false
+    Use Fixed Frame: true
+    Unreliable: false
+  - Class: rviz/PointCloud2
+    Name: 06 Unlabeled map voxels - GRAY
+    Enabled: true
+    Value: true
+    Topic: /voxel_eval/unlabeled
+    Alpha: 1
+    Color: 140; 140; 140
+    Color Transformer: FlatColor
+    Position Transformer: XYZ
+    Style: Points
+    Size (Pixels): 2
+    Size (m): 0.1
+    Queue Size: 1
+    Decay Time: 0
+    Selectable: false
+    Use Fixed Frame: true
+    Unreliable: false
+  Enabled: true
+  Value: true
+  Name: root
+  Global Options:
+    Background Color: 18; 21; 28
+    Default Light: true
+    Fixed Frame: world
+    Frame Rate: 15
+  Tools:
+  - Class: rviz/Interact
+    Hide Inactive Objects: true
+  - Class: rviz/MoveCamera
+  - Class: rviz/FocusCamera
+  - Class: rviz/Measure
+  Views:
+    Current:
+      Class: rviz/Orbit
+      Name: Current View
+      Value: Orbit (rviz)
+      Target Frame: world
+      Distance: 330
+      Pitch: 1.15
+      Yaw: 1.5707963267948966
+      Near Clip Distance: 0.1
+      Focal Point:
+        X: 105.65
+        Y: 4.7
+        Z: 0.3
+      Focal Shape Fixed Size: true
+      Focal Shape Size: 0.05
+      Invert Z Axis: false
+    Saved:
+    - Class: rviz/Orbit
+      Name: Saved map - oblique overview
+      Value: Orbit (rviz)
+      Target Frame: world
+      Distance: 330
+      Pitch: 1.15
+      Yaw: 1.5707963267948966
+      Near Clip Distance: 0.1
+      Focal Point:
+        X: 105.65
+        Y: 4.7
+        Z: 0.3
+    - Class: rviz/Orbit
+      Name: Saved map - top view
+      Value: Orbit (rviz)
+      Target Frame: world
+      Distance: 330
+      Pitch: 1.56
+      Yaw: 1.5707963267948966
+      Near Clip Distance: 0.1
+      Focal Point:
+        X: 105.65
+        Y: 4.7
+        Z: 0.3
+    - Class: rviz/Orbit
+      Name: Full GT extent - top view
+      Value: Orbit (rviz)
+      Target Frame: world
+      Distance: 650
+      Pitch: 1.56
+      Yaw: 1.5707963267948966
+      Near Clip Distance: 0.1
+      Focal Point:
+        X: 101
+        Y: 3.4
+        Z: 0.3
+Window Geometry:
+  Width: 1440
+  Height: 920
+  X: 30
+  Y: 30
+  Hide Left Dock: false
+  Hide Right Dock: true
+  Displays:
+    collapsed: false
+  Views:
+    collapsed: true
+

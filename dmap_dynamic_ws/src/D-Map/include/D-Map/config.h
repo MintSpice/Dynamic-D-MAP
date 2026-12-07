@@ -32,7 +32,8 @@ namespace DMap {
 		bool STALE_REMOVE_EN = false;
 		double STALE_CHECK_RANGE = 10.0;
 		double STALE_DEPTH_MARGIN = 0.2;
-		int STALE_MISS_THRESHOLD = 3;
+		// Previous count-based implementation: int STALE_MISS_THRESHOLD = 3;
+		double STALE_SCORE_THRESHOLD = 3.0;
 		double STALE_RESET_SECONDS = 5.0;
 
 		/* Log Settings */

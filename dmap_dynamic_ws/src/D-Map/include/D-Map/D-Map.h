@@ -41,7 +41,8 @@ namespace DMap {
 		bool STALE_REMOVE_EN = false;
 		float stale_check_range = 10.0f;
 		float stale_depth_margin = 0.2f;
-		int stale_miss_threshold = 3;
+		// Previous count-based implementation: int stale_miss_threshold = 3;
+		double stale_score_threshold = 3.0;
 		double stale_reset_seconds = 5.0;
 		DMap::gridmap<PointType>::FreeEvidenceStats last_stale_stats;
 		double last_stale_ms = 0.0;
@@ -106,10 +107,11 @@ namespace DMap {
 		void Set_Print(bool en);
 		void Set_Sliding(bool en, double thres = 10.0);
 		void Set_StaleRemoval(bool en, double check_range, double depth_margin,
-								int miss_threshold, double reset_seconds);
+								double score_threshold, double reset_seconds);
 		DMap::gridmap<PointType>::FreeEvidenceStats GetStaleStats() const { return last_stale_stats; }
 		double GetStaleUpdateMs() const { return last_stale_ms; }
-		int GetMissCount(Vector3d pos);
+		// Previous count-based API: int GetMissCount(Vector3d pos);
+		double GetMissScore(Vector3d pos);
 		void euc2polar(Vector3f &euc_pt, polar3D *polar_pt);
 		void polar2euc(polar3D *polar_pt, Vector3f &euc_pt);
 		void Get_Depthmap_Resolution(std::vector<float> &res_hor, std::vector<float> &res_vert);

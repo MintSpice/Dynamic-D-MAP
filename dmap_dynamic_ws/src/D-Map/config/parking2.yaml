@@ -23,5 +23,7 @@ extrinsic_q: [0.0, 0.0, 0.0, 1.0]
 # Initial stale occupied voxel removal experiment.
 stale_check_range: 10.0
 stale_depth_margin: 0.20
-stale_miss_threshold: 3
+# Previous count-based setting: stale_miss_threshold: 3
+# Sum of ray-length weights; this is not a number of scans.
+stale_score_threshold: 3.0
 stale_reset_seconds: 5.0
