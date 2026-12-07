@@ -2,6 +2,55 @@
 
 This repository contains the original D-Map baseline, the experimental stale-voxel removal version, the MID-360 FAST-LIO2 pipeline used for Dynamic01 and Dynamic03, and the final occupied-map comparisons. The original LiDAR/IMU bags are transferred separately.
 
+## Dataset sources and downloads
+
+### M3DGR: original Dynamic0X bags
+
+The original `Dynamic01.bag`, `Dynamic02.bag`, and `Dynamic03.bag` come from
+[M3DGR](https://github.com/sjtuyinjie/M3DGR). Download the matching sequence from
+the official [dataset sequence list](https://github.com/sjtuyinjie/M3DGR#5-dataset-sequences)
+or [project website](https://sjtuyinjie.github.io/M3DGR-website/).
+The final reference comparison in this repository uses **Dynamic01 and Dynamic03**.
+
+| Sequence | Original input | Topics used for mapping | Reference FAST-LIO2 scans |
+| --- | --- | --- | ---: |
+| Dynamic01 | `Dynamic01.bag` | `/livox/mid360/lidar`, `/livox/mid360/imu` | 1,748 |
+| Dynamic03 | `Dynamic03.bag` | `/livox/mid360/lidar`, `/livox/mid360/imu` | 2,843 |
+
+The RGB preview uses `/camera/color/image_raw/compressed` from the same original
+bag. Place the original bags under `data/` and use
+[`capture_lio.sh`](experiments/final_maps/capture_lio.sh) to create
+`/cloud_registered` and `/Odometry` canonical inputs. The scan counts above are
+from the archived reference capture; a new FAST-LIO2 capture can differ.
+
+### DynamicMap_Benchmark: KITTI, AV2, and Semindoor
+
+The benchmark map experiments use the prepared PCD datasets from
+[KTH-RPL/DynamicMap_Benchmark](https://github.com/KTH-RPL/DynamicMap_Benchmark).
+Use its [data documentation](https://kth-rpl.github.io/DynamicMap_Benchmark/data/)
+and [Zenodo v2 dataset release (DOI: 10.5281/zenodo.10886629)](https://zenodo.org/records/10886629)
+to obtain the same benchmark packages.
+
+| Experiment dataset | Download archive | PCD frame range used (inclusive) | Scans |
+| --- | --- | --- | ---: |
+| KITTI00 | [`00.zip`](https://zenodo.org/records/10886629/files/00.zip?download=1) | `004390.pcd`–`004530.pcd` | 141 |
+| KITTI05 | [`05.zip`](https://zenodo.org/records/10886629/files/05.zip?download=1) | `002350.pcd`–`002670.pcd` | 321 |
+| AV2 | [`av2.zip`](https://zenodo.org/records/10886629/files/av2.zip?download=1) | `000000.pcd`–`000574.pcd` | 575 |
+| Semindoor | [`semindoor.zip`](https://zenodo.org/records/10886629/files/semindoor.zip?download=1) | `000000.pcd`–`000959.pcd` | 960 |
+
+These inputs consist of `pcd/*.pcd` and a separate `gt_cloud.pcd`.
+They are converted into a paired canonical bag by
+[`prepare_pcd.py`](experiments/kitti_benchmark/prepare_pcd.py):
+world-frame XYZ is preserved, the PCD `VIEWPOINT` supplies the pose, and synthetic
+10 Hz timestamps follow the frame indices. These are replay timestamps, not
+recovered sensor timestamps. Input intensity is set to zero; GT is used only for
+evaluation.
+
+Original bags, benchmark PCD/GT inputs, and generated canonical bags are not
+included in this repository. Download them again from the sources above.
+The source code and archived reference maps are stored separately from these
+external inputs.
+
 ## Environment
 
 - Ubuntu 20.04 or WSL Ubuntu 20.04 with ROS Noetic and `catkin_make`
